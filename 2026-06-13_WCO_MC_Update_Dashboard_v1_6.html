@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M&C Update Dashboard — WealthCo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+  :root{
+    --off-white:#F6F6F6;--paper:#FCFCFC;--ink:#1F1F23;--tealgray:#635E6E;
+    --green:#2E8871;--green-bright:#31D8AE;--blue:#306F93;--yellow:#BD9521;--red:#C0392B;
+    --line:rgba(31,31,35,.10);--line-soft:rgba(31,31,35,.06);
+    --sans:'Geist',-apple-system,sans-serif;--mono:'Geist Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--off-white);color:var(--ink);letter-spacing:-.011em;line-height:1.5;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--green);color:#fff}
+
+  .shell{display:flex;min-height:100vh}
+  .sidebar{width:264px;flex:0 0 264px;background:var(--ink);color:var(--off-white);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;padding:30px 22px;z-index:50;overflow-y:auto}
+  .main{margin-left:264px;flex:1;min-width:0}
+
+  .wordmark{font-size:21px;font-weight:600;letter-spacing:-.04em;margin-bottom:2px}
+  .wordmark .dot{color:var(--green-bright)}
+  .side-sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(246,246,246,.42);margin-bottom:34px}
+  .nav-group{margin-bottom:26px}
+  .nav-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,246,246,.38);margin-bottom:12px;padding-left:11px}
+  .nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;cursor:pointer;color:rgba(246,246,246,.66);font-family:var(--sans);font-size:13.5px;letter-spacing:-.01em;padding:8px 11px;border-radius:8px;margin-bottom:2px;transition:all .16s ease}
+  .nav-item i{font-size:15px;opacity:.7;width:17px;text-align:center}
+  .nav-item:hover{background:rgba(246,246,246,.06);color:var(--off-white)}
+  .nav-item.active{background:rgba(49,216,174,.13);color:#fff}
+  .nav-item.active i{color:var(--green-bright);opacity:1}
+  .side-foot{margin-top:auto;padding-top:24px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:rgba(246,246,246,.32);line-height:1.7}
+  .side-foot .pill{display:inline-block;border:1px solid rgba(246,246,246,.16);border-radius:20px;padding:2px 9px;margin-top:8px;color:rgba(246,246,246,.5)}
+
+  .panel{display:none;animation:fade .4s ease}.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .wrap{max-width:980px;margin:0 auto;padding:0 56px}
+
+  .hero{background:var(--ink);color:var(--off-white);position:relative;overflow:hidden;padding:64px 0 70px}
+  .hero .wrap{position:relative;z-index:2}
+  .hero-swoop{position:absolute;inset:0;z-index:1;opacity:.5}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--green-bright);margin-bottom:22px}
+  .hero h1{font-size:54px;font-weight:500;letter-spacing:-.04em;line-height:1.02;margin-bottom:22px}
+  .hero h1 em{font-style:normal;color:var(--green-bright)}
+  .hero .lede{font-size:17px;line-height:1.6;color:rgba(246,246,246,.74);max-width:620px;font-weight:300}
+  .hero .lede b{color:var(--off-white);font-weight:500}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(246,246,246,.14);margin-top:48px}
+  .stat{padding:26px 22px 4px 0}
+  .stat .n{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}
+  .stat .n .u{font-size:15px;color:var(--green-bright);font-weight:400}
+  .stat .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,246,246,.5);margin-top:10px}
+
+  .sec{padding:58px 0}
+  .sec-tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+  h2{font-size:32px;font-weight:500;letter-spacing:-.035em;line-height:1.08;margin-bottom:14px}
+  h2 em{font-style:normal;color:var(--green)}
+  .sec-intro{font-size:16px;color:var(--tealgray);max-width:640px;line-height:1.6;margin-bottom:38px}
+  h3{font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tealgray);margin:0 0 18px}
+
+  .divider{height:1px;background:var(--line);margin:0}
+  .wrap-divider{max-width:980px;margin:0 auto;padding:0 56px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:24px 22px 22px;text-align:left;cursor:pointer;transition:all .2s ease;display:flex;flex-direction:column;min-height:172px;position:relative}
+  .card:hover{border-color:rgba(46,136,113,.5);transform:translateY(-3px);box-shadow:0 14px 32px -18px rgba(31,31,35,.28)}
+  .card .ci{width:38px;height:38px;border-radius:10px;background:rgba(46,136,113,.10);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+  .card .ci i{font-size:19px;color:var(--green)}
+  .card h4{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:7px}
+  .card p{font-size:13px;color:var(--tealgray);line-height:1.5;flex:1}
+  .card .go{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-top:14px;display:flex;align-items:center;gap:6px}
+
+  .health{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:5px;position:absolute;top:22px;right:22px;background:rgba(31,31,35,.07);color:var(--tealgray)}
+  .h-green,.h-yellow,.h-red,.h-blue{background:rgba(31,31,35,.07);color:var(--tealgray)}
+
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .fact{background:var(--paper);padding:20px 22px}
+  .fact .fl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tealgray);margin-bottom:8px}
+  .fact .fv{font-size:15px;font-weight:500;letter-spacing:-.01em}
+  .fact .fv .note{color:var(--tealgray);font-weight:400;font-size:13px}
+
+  .callout{border-radius:14px;padding:22px 24px;display:flex;gap:16px;align-items:flex-start;margin-top:18px}
+  .callout i{font-size:20px;margin-top:2px;flex:0 0 auto}
+  .callout .ct{font-weight:600;font-size:14.5px;margin-bottom:5px}
+  .callout p{font-size:13.5px;line-height:1.55}
+  .callout.warn{background:rgba(189,149,33,.09);border:1px solid rgba(189,149,33,.28)}
+  .callout.warn i{color:var(--yellow)}
+  .callout.warn p{color:#7a6418}
+  .callout.green{background:rgba(46,136,113,.07);border:1px solid rgba(46,136,113,.24)}
+  .callout.green i{color:var(--green)}
+  .callout.green p{color:var(--tealgray)}
+  .callout.dark{background:var(--ink);color:rgba(246,246,246,.78)}
+  .callout.dark i{color:var(--green-bright)}
+  .callout.dark .ct{color:#fff}
+  .callout.red{background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.24)}
+  .callout.red i{color:var(--red)}
+  .callout.red p{color:#7a2018}
+
+  .decisions{list-style:none;margin-top:6px}
+  .decisions li{display:flex;gap:13px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line-soft);font-size:15px}
+  .decisions li i{color:var(--yellow);font-size:18px;margin-top:1px}
+  .decisions li .sub{display:block;color:var(--tealgray);font-size:13px;margin-top:3px}
+
+  .firm-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+  .firm{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;position:relative}
+  .firm h4{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+  .firm .fm{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--tealgray);margin-bottom:14px}
+  .firm .fp{font-size:13.5px;color:var(--tealgray);line-height:1.5;margin-bottom:10px}
+  .firm .fb{font-size:12.5px;color:var(--yellow);font-weight:500;margin-top:auto}
+
+  .phase-row{display:grid;grid-template-columns:120px 1fr;gap:28px;padding:22px 0;border-bottom:1px solid var(--line);align-items:start}
+  .phase-row .pl{font-family:var(--mono);font-size:12.5px;color:var(--green);letter-spacing:.02em;padding-top:2px}
+  .phase-row h4{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+  .phase-row p{font-size:14px;color:var(--tealgray);line-height:1.55}
+  .ps{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:5px;margin-left:8px;vertical-align:middle}
+  .ps-done{background:rgba(46,136,113,.12);color:var(--green)}
+  .ps-prog{background:rgba(48,111,147,.12);color:var(--blue)}
+  .ps-hold{background:rgba(189,149,33,.12);color:var(--yellow)}
+  .ps-new{background:rgba(31,31,35,.08);color:var(--tealgray)}
+
+  .link-list{list-style:none;margin-top:14px}
+  .link-list li{padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+  .link-list li a{color:var(--green);text-decoration:none;font-weight:500}
+  .link-list li a:hover{text-decoration:underline}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;margin-bottom:24px;transition:all .16s ease}
+  .back-btn:hover{background:rgba(46,136,113,.08);border-color:rgba(46,136,113,.3)}
+  .back-btn i{font-size:14px}
+  .link-list li .ll{color:var(--tealgray);font-size:12.5px;margin-left:8px}
+
+  .prog-wrap{margin-top:14px}
+  .prog-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+  .prog-label span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--tealgray)}
+  .prog-label strong{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--green)}
+  .prog-track{height:4px;background:rgba(31,31,35,.08);border-radius:99px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--green);border-radius:99px;transition:width .6s ease}
+
+  .topbar{display:none}
+  @media(max-width:900px){
+    .sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:none}
+    .main{margin-left:0}
+    .topbar{display:flex;align-items:center;gap:14px;padding:16px 22px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:40}
+    .topbar .wordmark{font-size:18px;margin:0}
+    .menu-btn{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+    .wrap{padding:0 26px}
+    .hero h1{font-size:38px}
+    .stats,.cards,.facts,.firm-cards{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:560px){.stats,.cards,.facts,.firm-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')"><i class="ri-menu-line"></i></button>
+  <span class="wordmark">WealthCo<span class="dot">.</span></span>
+</div>
+
+<div class="shell">
+<aside class="sidebar">
+  <div class="wordmark">WealthCo<span class="dot">.</span></div>
+  <div class="side-sub">Marketing & Communications</div>
+
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <button class="nav-item active" data-p="dashboard"><i class="ri-dashboard-3-line"></i> Dashboard</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Initiatives</div>
+    <button class="nav-item" data-p="onboarding"><i class="ri-building-line"></i> Member Firm Onboarding</button>
+    <button class="nav-item" data-p="ber"><i class="ri-bar-chart-grouped-line"></i> Business Exit Readiness</button>
+    <button class="nav-item" data-p="dynamic"><i class="ri-file-copy-line"></i> Dynamic Content</button>
+    <button class="nav-item" data-p="insurance"><i class="ri-shield-line"></i> Insurance One Pagers</button>
+    <button class="nav-item" data-p="transition"><i class="ri-user-follow-line"></i> Role Transition</button>
+    <button class="nav-item" data-p="offboarding"><i class="ri-user-unfollow-line"></i> Member Offboarding</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Upcoming</div>
+    <button class="nav-item" data-p="roadshow"><i class="ri-road-map-line"></i> Roadshow</button>
+    <button class="nav-item" data-p="horse"><i class="ri-calendar-event-line"></i> Cutting Horse Event</button>
+    <button class="nav-item" data-p="townhall"><i class="ri-vidicon-line"></i> IA Town Hall</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Content</div>
+    <button class="nav-item" data-p="content"><i class="ri-quill-pen-line"></i> Content & Social</button>
+    <button class="nav-item" data-p="newsletters"><i class="ri-mail-send-line"></i> Newsletters</button>
+  </div>
+
+
+  <div class="side-foot">
+    v1.6 · Jun 13, 2026<br>
+    <span class="pill">Executive overview · June 2026</span>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ==================== DASHBOARD ==================== -->
+<section class="panel active" data-panel="dashboard">
+  <div class="hero">
+    <svg class="hero-swoop" viewBox="0 0 1000 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31D8AE" stop-opacity=".5"/><stop offset="1" stop-color="#2E8871" stop-opacity="0"/></linearGradient></defs>
+      <path d="M-50 320 C 200 180, 380 360, 620 200 S 980 60, 1100 120" fill="none" stroke="url(#sw)" stroke-width="2.5" opacity=".7"/>
+      <path d="M-50 380 C 250 280, 420 400, 700 260 S 980 160, 1100 200" fill="none" stroke="url(#sw)" stroke-width="1.5" opacity=".4"/>
+    </svg>
+    <div class="wrap">
+      <div class="eyebrow">Executive overview · For leadership review</div>
+      <h1>Marketing &<br>Communications <em>update</em></h1>
+      <p class="lede">A consolidated view of everything in progress across M&C: <b>member firm onboarding, campaigns, content, events, role transition, and operational priorities</b>.</p>
+      <div class="stats">
+        <div class="stat"><div class="n">11</div><div class="l">Active workstreams</div></div>
+        <div class="stat"><div class="n">7</div><div class="l">In progress</div></div>
+        <div class="stat"><div class="n">3</div><div class="l">Pipeline / upcoming</div></div>
+        <div class="stat"><div class="n">2</div><div class="l">Ongoing operations</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap"><div class="sec">
+    <div class="sec-tag">Initiatives</div>
+    <h2>What's <em>in flight</em></h2>
+    <p class="sec-intro">Click any card to open the full status view with owners, blockers, timelines, and next steps.</p>
+    <div class="cards">
+      <button class="card" data-p="onboarding"><div class="ci"><i class="ri-building-line"></i></div><span class="health h-yellow">Active</span><h4>Member Firm Onboarding</h4><p>CBM, S+C, and Metrix. Materials delivered, firm-side execution is the bottleneck.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>85%</strong></div><div class="prog-track"><div class="prog-fill" style="width:85%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="ber"><div class="ci"><i class="ri-bar-chart-grouped-line"></i></div><span class="health h-yellow">Active</span><h4>Business Exit Readiness</h4><p>Cross-firm campaign. CBM live, Summit Path beta in final review. Meeting framework recently refined with firm input.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>55%</strong></div><div class="prog-track"><div class="prog-fill" style="width:55%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="dynamic"><div class="ci"><i class="ri-file-copy-line"></i></div><span class="health h-green">Active</span><h4>Dynamic Content</h4><p>Canva bulk-create system operational. Firm-branded one-pagers in IA Academy. Maintenance stage.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>90%</strong></div><div class="prog-track"><div class="prog-fill" style="width:90%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="insurance"><div class="ci"><i class="ri-shield-line"></i></div><span class="health h-blue">In Progress</span><h4>Insurance Materials</h4><p>13 one-pagers plus select slide decks. Waiting on source materials from Jeff Dyck.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>35%</strong></div><div class="prog-track"><div class="prog-fill" style="width:35%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="transition"><div class="ci"><i class="ri-user-follow-line"></i></div><span class="health h-green">On Track</span><h4>Role Transition</h4><p>Bryton succeeded by Leah (Director), Jazzy succeeded by Ariane (Administrator). Training complete, project handoff underway, full infrastructure built.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>85%</strong></div><div class="prog-track"><div class="prog-fill" style="width:85%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="offboarding"><div class="ci"><i class="ri-user-unfollow-line"></i></div><span class="health h-blue">Pipeline</span><h4>Member Offboarding</h4><p>8-stage procedure documented. Ready to execute when a firm exit is confirmed.</p><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="roadshow"><div class="ci"><i class="ri-road-map-line"></i></div><span class="health h-blue">New</span><h4>Roadshow</h4><p>Fall client presentation series. Early planning, date TBD after scheduling conflict.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>25%</strong></div><div class="prog-track"><div class="prog-fill" style="width:25%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="horse"><div class="ci"><i class="ri-calendar-event-line"></i></div><span class="health h-yellow">Time-sensitive</span><h4>Cutting Horse Event</h4><p>July 18. Invitation, Eventbrite, ActiveCampaign. Must send before Claude's vacation.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>30%</strong></div><div class="prog-track"><div class="prog-fill" style="width:30%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="content"><div class="ci"><i class="ri-quill-pen-line"></i></div><span class="health h-green">Steady</span><h4>Content & Social</h4><p>3x weekly on LinkedIn and Facebook. Paid ads through Acquisition Studio driving BER leads. Advisor video series starting.</p><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="newsletters"><div class="ci"><i class="ri-mail-send-line"></i></div><span class="health h-green">Steady</span><h4>Newsletters</h4><p>Three monthly sends: WealthCo, Integrated Edge, and Integrated Insights. Built and sent through ActiveCampaign.</p><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+      <button class="card" data-p="townhall"><div class="ci"><i class="ri-vidicon-line"></i></div><span class="health h-blue">Pipeline</span><h4>IA Town Hall</h4><p>Fall pre-recorded video. September target. Abigail leading agenda, marketing on decks.</p><div class="prog-wrap"><div class="prog-label"><span>Progress</span><strong>5%</strong></div><div class="prog-track"><div class="prog-fill" style="width:5%"></div></div></div><span class="go">Open <i class="ri-arrow-right-line"></i></span></button>
+    </div>
+  </div></div>
+
+  <div class="wrap-divider"><div class="divider"></div></div>
+
+  <div class="wrap"><div class="sec">
+    <div class="sec-tag">At a glance</div>
+    <h2>The <em>essentials</em></h2>
+
+    <h3>Purpose</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Function</div><div class="fv">Marketing & Communications</div></div>
+      <div class="fact"><div class="fl">Mission</div><div class="fv">Support firm growth, member firm activation, and client-facing communications</div></div>
+    </div>
+
+    <h3>Team</h3>
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Director</div><div class="fv">Bryton Udy <span class="note">(succeeded by Leah Fochuk)</span></div></div>
+      <div class="fact"><div class="fl">M&C Lead</div><div class="fv">Leah Fochuk <span class="note">(succeeding Bryton)</span></div></div>
+      <div class="fact"><div class="fl">Project Oversight</div><div class="fv">Jazzy Reyes <span class="note">(succeeded by Ariane Sy)</span></div></div>
+      <div class="fact"><div class="fl">Administrator</div><div class="fv">Ariane Sy <span class="note">(supported by Jazzy)</span></div></div>
+      <div class="fact"><div class="fl">Content Specialist</div><div class="fv">Noah Arvisais</div></div>
+      <div class="fact"><div class="fl">Graphic Designer</div><div class="fv">Jed Mesina</div></div>
+      <div class="fact"><div class="fl">Paid ads partner</div><div class="fv">Acquisition Studio <span class="note">(Frazer Dobson, Tim Shumack)</span></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== MEMBER FIRM ONBOARDING ==================== -->
+<section class="panel" data-panel="onboarding">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Initiative</div>
+    <h2>Member Firm <em>Onboarding</em></h2>
+
+    <h3>Overview</h3>
+    <p class="sec-intro">The M&C onboarding program delivers a complete marketing and communications package to each new Integrated Advisory member firm, including branded materials, website assets, launch communications, email sequences, social media templates, and a dedicated microsite. The program is structured around a phased rollout tracked in Wrike.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Each member firm has everything they need to fully launch their Integrated Advisory membership to both their internal team and their clients, with all M&C materials delivered, personalised, and accessible.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Project oversight</div><div class="fv">Jazzy · Ariane</div></div>
+      <div class="fact"><div class="fl">Coordinating with</div><div class="fv">Christina · Abigail</div></div>
+      <div class="fact"><div class="fl">Tracking</div><div class="fv">Wrike · Microsites</div></div>
+    </div>
+
+    <h3>Firm status</h3>
+    <div class="firm-cards">
+      <div class="firm"><span class="health h-green">Green</span><h4>CBM</h4><div class="fm">~90% complete</div><p class="fp">Most advanced firm. M&C materials delivered. BER campaign active with ScoreApp automation. Internal announcement sent, NARCH engaged. Microsite live. Gate 1 cleared, Gate 2 partially underway.</p><div class="fb">Next step: Social announcement pending leadership approval. Newsletter contact upload ready, partners to be imported.</div></div>
+      <div class="firm"><span class="health h-yellow">Yellow</span><h4>S+C</h4><div class="fm">~75% complete</div><p class="fp">Materials delivered. Draft announcement emails shared with the firm. S+C's marketing agency (Searly) is handling implementation on their end. Internal email distributed by Michael. Welcome video live on microsite.</p><div class="fb">Next step: Abigail following up with Michael and coordinating through advisory meetings.</div></div>
+      <div class="firm"><span class="health h-yellow">Pending</span><h4>Metrix</h4><div class="fm">~65% complete</div><p class="fp">Staff and tax client announcements completed in March. Custom rollout timeline. Remaining phases resume once their new wealth planner (Andre) starts August 10.</p><div class="fb">Next step: Follow up the week of August 10 to schedule a meeting and touch base.</div></div>
+    </div>
+
+    <h3>Cross-cutting items</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Social announcement</div><div class="fv">Not started <span class="note">Stills format confirmed. Each firm signs off on copy, creative, and timing. Leadership approval in progress.</span></div></div>
+      <div class="fact"><div class="fl">Integrated Edge intro email</div><div class="fv">Not started <span class="note">Noah drafts, Ariane loads in ActiveCampaign. CPA partners + wealth planners only.</span></div></div>
+      <div class="fact"><div class="fl">Newsletter contact upload</div><div class="fv">Ready to go <span class="note">Partners to be imported into ActiveCampaign.</span></div></div>
+      <div class="fact"><div class="fl">Next Integrated Edge send</div><div class="fv">Week of June 24–26</div></div>
+      <div class="fact"><div class="fl">Microsite updates</div><div class="fv">Scheduled <span class="note">Progress tables on all three microsites being updated by Jazzy and Ariane.</span></div></div>
+      <div class="fact"><div class="fl">Abigail coordination</div><div class="fv">New standing practice <span class="note">CC on all member firm communications.</span></div></div>
+    </div>
+
+    <div class="callout dark" style="margin-top:24px">
+      <i class="ri-information-line"></i>
+      <div><div class="ct">Firm-side visibility</div><p>M&C has delivered materials for all three firms. The remaining work is largely firm-side execution. Abigail is coordinating check-in calls with each firm to confirm progress and surface anything that needs support from our end.</p></div>
+    </div>
+
+    <h3 style="margin-top:38px">Links</h3>
+    <ul class="link-list">
+      <li><a href="https://www.wrike.com/open.htm?id=4379472941" target="_blank">Wrike project</a> <span class="ll">M&C member firm onboarding</span></li>
+      <li><a href="https://integratedadvisory.com/cbm-mc" target="_blank">CBM microsite</a></li>
+      <li><a href="https://integratedadvisory.com/sc-mc" target="_blank">S+C microsite</a></li>
+      <li><a href="https://integratedadvisory.com/metrix-mc-1" target="_blank">Metrix microsite</a></li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ==================== BUSINESS EXIT READINESS ==================== -->
+<section class="panel" data-panel="ber">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Initiative</div>
+    <h2>Business Exit <em>Readiness</em></h2>
+    <p class="sec-intro">A cross-firm lead generation campaign. Business owners complete a scorecard, results go to the CPA partner and Owen (wealth planner), triggering a structured advisory workflow. Firm-agnostic, plug-and-play package. The post-scorecard meeting framework was recently refined with direct input from Summit Path partners.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Each active member firm has a working, branded scorecard connected to an automated notification and follow-up workflow, with a clear meeting framework that the CPA partner can run confidently, resulting in discovery meetings that convert into planning engagements.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Founded by</div><div class="fv">Bryton Udy</div></div>
+      <div class="fact"><div class="fl">Project oversight</div><div class="fv">Jazzy Reyes</div></div>
+      <div class="fact"><div class="fl">Advisory lead</div><div class="fv">Owen Komperdo, CFP</div></div>
+    </div>
+
+    <h3>Firm rollout status</h3>
+    <div class="firm-cards">
+      <div class="firm"><span class="health h-green">Live</span><h4>CBM</h4><div class="fm">ScoreApp live · Automation running</div><p class="fp">Scorecard live and branded. PDF reports approved. Zapier automation delivering respondent lists and PDFs to firm. Social launch kit on microsite. Website card approved.</p></div>
+      <div class="firm"><span class="health h-yellow">In review</span><h4>Summit Path</h4><div class="fm">Beta firm · Delivery package in final review</div><p class="fp">All campaign assets built and approved. Meeting framework recently refined following partner feedback from Graham and Chad. Bryton drafting the updated framework document. Advisory alignment session to be scheduled.</p></div>
+      <div class="firm"><span class="health h-blue">Outreach</span><h4>S+C · Acuity · Metrix</h4><div class="fm">Buy-in stage</div><p class="fp">Initial outreach underway. Sequenced behind Summit Path beta to prove the workflow before broader rollout.</p></div>
+    </div>
+
+    <h3 style="margin-top:38px">Discovery meeting framework update</h3>
+    <p class="sec-intro" style="margin-bottom:24px">The meeting framework has evolved significantly following feedback from Graham and Chad at Summit Path. The core shift is from a planner-led discovery meeting to a CPA-led, team-based advisory model.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Meeting lead</div><div class="fv">CPA partner <span class="note">Not planner-led. The CPA owns the meeting and the client relationship.</span></div></div>
+      <div class="fact"><div class="fl">Team model</div><div class="fv">Integrated advisory team <span class="note">CPA + planner + M&A/CBV partner visible early, with sequenced roles.</span></div></div>
+      <div class="fact"><div class="fl">First priority</div><div class="fv">Business readiness, not owner readiness <span class="note">Valuation, transaction-readiness, and reorg work come before detailed planning.</span></div></div>
+      <div class="fact"><div class="fl">Scorecard role</div><div class="fv">Catalyst, not a script <span class="note">Not reviewed question-by-question. Used to reveal stage, gaps, and urgency.</span></div></div>
+      <div class="fact"><div class="fl">Pre-meet</div><div class="fv">Required before client meeting <span class="note">CPA reviews scorecard, gathers tax/business context, aligns with planner and M&A partner.</span></div></div>
+      <div class="fact"><div class="fl">Outreach approach</div><div class="fv">Controlled rollout <span class="note">Segment by age (50 to 60 first), avoid blasting the full book.</span></div></div>
+    </div>
+
+    <div class="callout green" style="margin-top:24px">
+      <i class="ri-git-merge-line"></i>
+      <div><div class="ct">Recommended meeting flow</div><p>CPA opens and frames the meeting. Client speaks first so concerns surface naturally. Conversation moves to business readiness, valuation, and transaction readiness. Planning is introduced as one component of the broader journey, not the lead topic. Ends with explicit next steps so the client sees a continuous path toward sale readiness.</p></div>
+    </div>
+
+    <h3 style="margin-top:38px">Next steps</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Bryton</div><div class="fv">Draft and share the updated meeting framework with Graham and Chad</div></div>
+      <div class="fact"><div class="fl">Graham & Chad</div><div class="fv">Select the M&A/CBV partner for Summit Path before launch</div></div>
+      <div class="fact"><div class="fl">Bryton</div><div class="fv">Fix scorecard question categorisation (uncategorised items into proper sections)</div></div>
+      <div class="fact"><div class="fl">ELT</div><div class="fv">Decide the servicing model for pre-sale prospects and unfunded plans</div></div>
+    </div>
+
+    <h3 style="margin-top:38px">Links</h3>
+    <ul class="link-list">
+      <li><a href="https://www.wrike.com/open.htm?id=4462788225" target="_blank">Wrike project</a></li>
+      <li><a href="https://app.notion.com/p/36765213447b81059b5ff68b9709aeed" target="_blank">Notion hub</a></li>
+      <li><a href="https://cbm-exit-readiness.scoreapp.com/" target="_blank">CBM ScoreApp</a></li>
+      <li><a href="https://summitpath.scoreapp.com/" target="_blank">Summit Path ScoreApp</a></li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ==================== DYNAMIC CONTENT ==================== -->
+<section class="panel" data-panel="dynamic">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Initiative</div>
+    <h2>Dynamic Content <em>Workflow</em></h2>
+    <p class="sec-intro">A Canva bulk-create system for generating firm-branded marketing materials at scale. Design templates with dynamic fields merge with firm metadata, outputting individually branded service sheets per firm.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Every member firm has access to a complete set of personalised, brand-compliant service sheets in IA Academy, with the system maintained so new firms or updated content can be processed efficiently through the same workflow.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Project oversight</div><div class="fv">Jazzy · Ariane</div></div>
+      <div class="fact"><div class="fl">Status</div><div class="fv">Complete <span class="note">Maintenance stage</span></div></div>
+      <div class="fact"><div class="fl">Platform</div><div class="fv">Canva Bulk Create</div></div>
+    </div>
+
+    <h3>Phase status</h3>
+    <div style="border-top:1px solid var(--line)">
+      <div class="phase-row"><div class="pl">Phase 1</div><div><h4>Service Sheet Transition <span class="ps ps-done">Done</span></h4><p>All service sheets transferred into Canva with dynamic fields. Firm metadata input and verified.</p></div></div>
+      <div class="phase-row"><div class="pl">Phase 2</div><div><h4>Bulk Create & QC <span class="ps ps-done">Done</span></h4><p>QA complete. Bulk create run for all service sheets. Templates uploaded to IA Academy in each firm's space.</p></div></div>
+      <div class="phase-row"><div class="pl">Phase 3</div><div><h4>Social Media Asset Rollout <span class="ps ps-hold">On Hold</span></h4><p>Social posts for firms put on hold. Decision at L10 (June 9): firms are not using existing materials, so creating more is not a worthwhile investment. Leah to revisit only if a firm raises it.</p></div></div>
+    </div>
+
+    <div class="callout green" style="margin-top:24px">
+      <i class="ri-checkbox-circle-line"></i>
+      <div><div class="ct">Remaining before close</div><p>Compliance review of all one-pagers (being prepared now). Launch notification to firms once compliance clears. Phase 3 social media decision: permanently shelved or revisited later.</p></div>
+    </div>
+
+    <h3 style="margin-top:38px">Links</h3>
+    <ul class="link-list">
+      <li><a href="https://www.wrike.com/open.htm?id=1740532578" target="_blank">Wrike project</a></li>
+      <li><a href="https://canva.link/4szaflxwmkuftku" target="_blank">Canva workspace</a></li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ==================== INSURANCE ONE PAGERS ==================== -->
+<section class="panel" data-panel="insurance">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Initiative</div>
+    <h2>Insurance & Risk Management <em>Materials</em></h2>
+    <p class="sec-intro">A new initiative to create insurance and risk management marketing materials under Integrated Advisory branding. Jeff Dyck (VP, Insurance Advisory) and David identified the priority topics. Each topic begins with a one-pager, with training presentations and client templates to follow for select topics.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">A complete library of insurance and risk management one-pagers and supporting presentations that advisors and CPA firms can use in client conversations, training, and business development, all under Integrated Advisory branding and cleared through compliance.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Sponsor / SME</div><div class="fv">Jeff Dyck</div></div>
+      <div class="fact"><div class="fl">Content lead</div><div class="fv">Noah</div></div>
+      <div class="fact"><div class="fl">Design lead</div><div class="fv">Jed</div></div>
+    </div>
+
+    <h3>Materials to build</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px">
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Healthcare Spending Accounts</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Corporate Asset Transfer</h4><div class="fm" style="margin:4px 0 0">+ slide deck</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Mortgage Insurance</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Funding Shareholders Agreements</h4><div class="fm" style="margin:4px 0 0">+ slide deck</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Funding Capital Gains Tax</h4><div class="fm" style="margin:4px 0 0">+ slide deck</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Maximizing Your Family's Legacy</h4><div class="fm" style="margin:4px 0 0">+ slide deck</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Critical Illness Shared Ownership</h4><div class="fm" style="margin:4px 0 0">+ updated slide deck</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Critical Illness Insurance</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Disability Insurance</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">The Waterfall Concept</h4><div class="fm" style="margin:4px 0 0">Intergenerational transfer of life insurance</div></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Funding Family Income in the Event of Death</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Funding the Deferred Tax on Preferred Shares</h4></div>
+      <div class="firm" style="min-height:auto;padding:16px 18px"><h4 style="font-size:14px;margin:0">Funding Corporate Debt</h4></div>
+    </div>
+
+    <div class="callout dark" style="margin-top:24px">
+      <i class="ri-information-line"></i>
+      <div><div class="ct">Waiting on source materials to begin</div><p>Jeff committed to gathering existing one-pagers and presentations as a starting point (June 10). Noah will use those to inform content development. One-pagers should follow the WAM format currently out for compliance review. Some topics overlap with the Roadshow one-pagers being developed for the fall event.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== ROLE TRANSITION ==================== -->
+<section class="panel" data-panel="transition">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Initiative</div>
+    <h2>Role <em>Transition</em></h2>
+    <p class="sec-intro">The Marketing & Communications function is transitioning leadership. Bryton Udy is being succeeded as Director by Leah Fochuk. Jazzy Reyes is being succeeded as Marketing Administrator by Ariane Sy. The transition infrastructure was built by Jazzy and Bryton, and both handoffs are actively underway.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Leah and Ariane are fully operational in their respective roles, with documented processes, confirmed tool access, established team rhythms, and the confidence to run M&C independently.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(2,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Director</div><div class="fv">Bryton Udy → Leah Fochuk</div></div>
+      <div class="fact"><div class="fl">Administrator</div><div class="fv">Jazzy Reyes → Ariane Sy</div></div>
+    </div>
+
+    <h3>Transition progress</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Director handoff — Leah</div><div class="fv">Underway <span class="note">Leah onboarding into strategic oversight. Director Playbook delivered, Director Resource Library live, recurring one-on-ones established with Noah, Jed, and Ariane. Tool and subscription access being confirmed.</span></div></div>
+      <div class="fact"><div class="fl">Administrator handoff — Ariane</div><div class="fv">Underway <span class="note">Hands-on training complete. Ariane executing independently, owning the Wrike request pipeline and project setup. Administrator Playbook delivered, SOP Library live and growing.</span></div></div>
+    </div>
+
+    <h3 style="margin-top:38px">Infrastructure built by Jazzy</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Transition Dashboard</div><div class="fv">Live <span class="note">Single Notion reference for both roles — tools, subscriptions, processes, and playbooks, each with access status tracking.</span></div></div>
+      <div class="fact"><div class="fl">Resource Registry</div><div class="fv">Live <span class="note">Master database of the full M&C tool and subscription stack, mapped by role with billing and access status.</span></div></div>
+      <div class="fact"><div class="fl">Director Resource Library</div><div class="fv">Live <span class="note">Leah's strategic tools, subscriptions, processes, and the Director Playbook.</span></div></div>
+      <div class="fact"><div class="fl">Administrator SOP Library</div><div class="fv">Live <span class="note">Ariane's operational SOPs, growing as processes are documented.</span></div></div>
+      <div class="fact"><div class="fl">Role Playbooks</div><div class="fv">Delivered <span class="note">Director Playbook for Leah and Administrator Playbook for Ariane, each covering responsibilities, operating rhythm, and team coordination.</span></div></div>
+      <div class="fact"><div class="fl">External Hub</div><div class="fv">Live <span class="note">Web-hosted front-end built by Jazzy for navigating all transition materials in one place.</span></div></div>
+    </div>
+
+    <h3 style="margin-top:38px">Remaining to complete</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Tool and subscription access</div><div class="fv">In progress <span class="note">Confirming and testing logins for both Leah and Ariane across the full stack before marking confirmed.</span></div></div>
+      <div class="fact"><div class="fl">Process SOPs</div><div class="fv">Building progressively <span class="note">Core SOPs being documented over the transition — microsite updates, dynamic content, and SOP creation already in progress.</span></div></div>
+      <div class="fact"><div class="fl">L10 facilitation</div><div class="fv">Transitioning <span class="note">Jazzy facilitating the weekly M&C L10; Ariane stepping in to take it over.</span></div></div>
+      <div class="fact"><div class="fl">Ongoing support</div><div class="fv">Continuous <span class="note">Jazzy remaining available to both Leah and Ariane as they get oriented and the handoff completes.</span></div></div>
+    </div>
+
+    <h3 style="margin-top:38px">Links</h3>
+    <ul class="link-list">
+      <li><a href="https://app.notion.com/p/37665213447b81339d2ce0c1e8c54934" target="_blank">Notion home</a></li>
+      <li><a href="https://app.notion.com/p/37c65213447b81fcb6d4d5f7778b94d6" target="_blank">Transition Dashboard</a></li>
+      <li><a href="https://wealthco-innovation.github.io/mc-transition-hub/" target="_blank">External hub (GitHub Pages)</a></li>
+      <li><a href="https://app.notion.com/p/37c65213447b81b0a4fec50846b037f2" target="_blank">Director Resource Library</a></li>
+      <li><a href="https://app.notion.com/p/32365213447b8037b9dedec5db476654" target="_blank">Administrator SOP Library</a></li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ==================== MEMBER OFFBOARDING ==================== -->
+<section class="panel" data-panel="offboarding">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Pipeline</div>
+    <h2>Member Firm <em>Offboarding</em></h2>
+    <p class="sec-intro">An 8-stage procedure to reverse onboarding when a firm exits the network. Documented, staged, and ready to execute. Not yet triggered. Awaiting stakeholder go-ahead.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">When a firm exit is confirmed, M&C can execute a clean, complete offboarding within a defined timeline, with all brand references removed, all systems cleaned, all access revoked, and all materials archived.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(4,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Status</div><div class="fv">Not started</div></div>
+      <div class="fact"><div class="fl">Stages</div><div class="fv">8</div></div>
+      <div class="fact"><div class="fl">Line items</div><div class="fv">25</div></div>
+      <div class="fact"><div class="fl">Trigger</div><div class="fv">Stakeholder confirmation</div></div>
+    </div>
+
+    <h3>The 8 stages</h3>
+    <div style="border-top:1px solid var(--line)">
+      <div class="phase-row"><div class="pl">Stage 1</div><div><h4>Offboarding Initiation</h4><p>Confirm firm exit, effective date, communication approach. Notify internal stakeholders.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 2</div><div><h4>Brand & Material Removal</h4><p>Remove logos, badges, and affiliation references from public materials. Archive internally.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 3</div><div><h4>Digital Presence Removal</h4><p>Remove firm from website, directories, microsites. Disable access.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 4</div><div><h4>Communications & Data Removal</h4><p>Remove contacts from newsletters, ActiveCampaign, distribution lists. Clean all firm-associated data.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 5</div><div><h4>Campaign & Automation Deactivation</h4><p>Disable ScoreApp campaigns, email sequences, landing pages, and lead routing.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 6</div><div><h4>Access & Resource Removal</h4><p>Remove firm users from training, presentations, video access, and shared environments.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 7</div><div><h4>Compliance & Policy Review</h4><p>Confirm firm no longer references IA privacy policy, disclaimers, or unsubscribe forms.</p></div></div>
+      <div class="phase-row"><div class="pl">Stage 8</div><div><h4>Documentation & Closure</h4><p>Archive all materials, document completed actions, close the offboarding record.</p></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== ROADSHOW ==================== -->
+<section class="panel" data-panel="roadshow">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Upcoming</div>
+    <h2><em>Roadshow</em></h2>
+    <p class="sec-intro">A fall client-facing evening presentation series. Starts with WealthCo clients, then rolls out to member firms. Three one-pagers being developed: HSA, IPP, and Corporate Asset Transfer.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">A polished, repeatable presentation package that can be delivered to WealthCo clients first and then taken on the road to member firm audiences, with all content, design, and logistics ready before the confirmed date.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Lead</div><div class="fv">Leah</div></div>
+      <div class="fact"><div class="fl">Content</div><div class="fv">Noah</div></div>
+      <div class="fact"><div class="fl">Date</div><div class="fv">TBD <span class="note">Originally Aug 12, then Oct, now open</span></div></div>
+    </div>
+
+    <div class="callout dark">
+      <i class="ri-information-line"></i>
+      <div><div class="ct">Current state</div><p>Outline and early ideas in place. Date fell through after Jeff and Niraj scheduling conflict. Ariane to meet with Leah to get everything into Wrike. Three roadshow one-pagers overlap with three of the six Insurance Risk Management topics. Noah has notes on requirements. Not yet in Wrike as a structured project.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== CUTTING HORSE EVENT ==================== -->
+<section class="panel" data-panel="horse">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Upcoming · Time-sensitive</div>
+    <h2>Cutting Horse <em>Event</em></h2>
+    <p class="sec-intro">July 18. A sponsored client event in Claresholm. Two WealthCo high-net-worth clients are on the board. Free event, WealthCo is a sponsor. Invitation and RSVP management needed.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Invitation sent to select client lists before Claude Spencer's vacation, RSVPs tracked through Eventbrite, and the event positioned as a relationship-building touchpoint for WealthCo and partner firms.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Date</div><div class="fv">July 18, 2026</div></div>
+      <div class="fact"><div class="fl">Lead</div><div class="fv">Leah</div></div>
+      <div class="fact"><div class="fl">Logos needed</div><div class="fv">IA, Avail, Infinite, Cutting Horse Association</div></div>
+    </div>
+
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Invitation email</div><div class="fv">Noah drafted copy <span class="note">Send via ActiveCampaign</span></div></div>
+      <div class="fact"><div class="fl">Design</div><div class="fv">Jed building banner <span class="note">Needs 4 logos + event details</span></div></div>
+      <div class="fact"><div class="fl">RSVP</div><div class="fv">Eventbrite <span class="note">Ariane to set up. Jazzy shared SOP.</span></div></div>
+      <div class="fact"><div class="fl">Hard deadline</div><div class="fv">Before Claude Spencer's vacation <span class="note">3 weeks away</span></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== IA TOWN HALL ==================== -->
+<section class="panel" data-panel="townhall">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Pipeline</div>
+    <h2>IA <em>Town Hall</em></h2>
+    <p class="sec-intro">Fall pre-recorded video town hall for Integrated Advisory. Same format as past town halls. Abigail is leading agenda and scripts. Marketing will produce decks and support filming.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">A polished pre-recorded town hall video ready for distribution in September, with improved engagement and retention over past editions.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Target</div><div class="fv">September 2026 <span class="note">(no firm date)</span></div></div>
+      <div class="fact"><div class="fl">Format</div><div class="fv">Pre-recorded video</div></div>
+      <div class="fact"><div class="fl">Lead</div><div class="fv">Abigail <span class="note">Marketing on decks</span></div></div>
+    </div>
+
+    <div class="callout dark">
+      <i class="ri-information-line"></i>
+      <div><div class="ct">Watch-item only</div><p>Surfaced by Abigail on June 12. No date set, no scope defined, no marketing brief yet. Past town halls had retention and engagement drop-off. Abigail and Leah to brainstorm improvements. Marketing deliverables (decks, scripts, filming support) will be scoped once Abigail shares the high-level agenda.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== CONTENT & SOCIAL ==================== -->
+<section class="panel" data-panel="content">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Content</div>
+    <h2>Content & <em>Social Media</em></h2>
+    <p class="sec-intro">Ongoing M&C operations covering organic social media, paid advertising through Acquisition Studio, newsletter production, article publishing, and advisor video content.</p>
+
+    <h3>Overview</h3>
+    <p class="sec-intro">The team publishes three times per week on both LinkedIn and Facebook across WealthCo and Integrated Advisory through CoSchedule. Noah creates content, Ariane handles graphic formatting and scheduling using Canva templates built by Jed. Paid advertising is managed in partnership with Acquisition Studio (Frazer Dobson and Tim Shumack), who run Meta ad campaigns driving leads to the Business Exit Readiness scorecard. Leads are directed to Owen Komperdo for follow-up.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Consistent, on-brand content reaching WealthCo and Integrated Advisory audiences weekly, with a growing advisor video series, a working paid ads pipeline feeding qualified leads into the BER campaign, and a monthly LinkedIn performance report to inform content strategy.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Organic posting</div><div class="fv">3x per week <span class="note">LinkedIn + Facebook · Tue/Wed/Thu</span></div></div>
+      <div class="fact"><div class="fl">Content lead</div><div class="fv">Noah · Ariane on graphics</div></div>
+      <div class="fact"><div class="fl">Scheduling</div><div class="fv">CoSchedule</div></div>
+    </div>
+
+    <h3>Paid advertising — Acquisition Studio</h3>
+    <p class="sec-intro" style="margin-bottom:24px">Acquisition Studio manages Meta ad campaigns on behalf of WealthCo. The team meets bi-weekly to review performance, adjust strategy, and plan next steps. Ads currently drive leads to the Business Exit Readiness scorecard, with leads routed to Owen for follow-up.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(2,1fr);margin-bottom:24px">
+      <div class="fact"><div class="fl">Partner</div><div class="fv">Acquisition Studio <span class="note">Frazer Dobson, Tim Shumack</span></div></div>
+      <div class="fact"><div class="fl">Cadence</div><div class="fv">Bi-weekly meetings</div></div>
+      <div class="fact"><div class="fl">Current focus</div><div class="fv">Business Exit Readiness <span class="note">Agriculture campaign paused to consolidate focus</span></div></div>
+      <div class="fact"><div class="fl">Leads generated</div><div class="fv">~250+ scorecard completions <span class="note">51 leads in the last month from the general campaign</span></div></div>
+      <div class="fact"><div class="fl">Lead routing</div><div class="fv">Owen Komperdo <span class="note">Leads directed to Owen for discovery meeting follow-up</span></div></div>
+      <div class="fact"><div class="fl">Next steps from last meeting (June 4)</div><div class="fv">Refocus on BER full-funnel <span class="note">Pause agriculture. Build re-engagement and remarketing campaigns. Explore "second opinion" creative for retargeting completed leads. Top-of-funnel content around tax planning topics (IPP, CIRC, HSA).</span></div></div>
+    </div>
+
+    <h3>Active content items</h3>
+    <div class="facts" style="grid-template-columns:repeat(2,1fr)">
+      <div class="fact"><div class="fl">Ryan RESP video series</div><div class="fv">First video done, approved <span class="note">Bi-weekly cadence planned. Posts through WealthCo, Ryan reshares.</span></div></div>
+      <div class="fact"><div class="fl">Jeff content ideas</div><div class="fv">Noah to set up one-on-one <span class="note">Jeff has case studies and content to share.</span></div></div>
+      <div class="fact"><div class="fl">LinkedIn engagement report</div><div class="fv">Proposed <span class="note">Monthly summary of post performance. Ariane to build SOP with Claude for Chrome.</span></div></div>
+  </div></div>
+</section>
+
+<!-- ==================== NEWSLETTERS ==================== -->
+<section class="panel" data-panel="newsletters">
+  <div class="wrap"><div class="sec">
+    <button class="back-btn" onclick="go('dashboard')"><i class="ri-arrow-left-line"></i> Back to dashboard</button>
+    <div class="sec-tag">Content</div>
+    <h2>Newsletter <em>Send-Out</em></h2>
+    <p class="sec-intro">Three monthly newsletters are produced and sent through ActiveCampaign, each sharing recently published articles and supplementary content with its audience.</p>
+
+    <h3>Goal</h3>
+    <p class="sec-intro">Each newsletter goes out on schedule every month, on brand and reviewed, reaching the right audience for each brand.</p>
+
+    <div class="facts" style="grid-template-columns:repeat(3,1fr);margin-bottom:30px">
+      <div class="fact"><div class="fl">Owner</div><div class="fv">Marketing Administrator <span class="note">Ariane, supported by Jazzy</span></div></div>
+      <div class="fact"><div class="fl">Final approver</div><div class="fv">Noah</div></div>
+      <div class="fact"><div class="fl">Platform</div><div class="fv">ActiveCampaign</div></div>
+    </div>
+
+    <h3>The three newsletters</h3>
+    <div class="firm-cards">
+      <div class="firm"><span class="health h-green">Monthly</span><h4>WealthCo</h4><div class="fm">Wealth Goals Newsletter</div><p class="fp">Goes to WealthCo's full audience of clients, partner firms, and leads. Shares recent WealthCo articles and supplementary business-owner content.</p></div>
+      <div class="firm"><span class="health h-green">Monthly</span><h4>Integrated Edge</h4><div class="fm">CPA member firms + leads</div><p class="fp">Reaches CPA member firms and selected leads, with a personalised section that renders each firm's branded content.</p></div>
+      <div class="firm"><span class="health h-green">Monthly</span><h4>Integrated Insights</h4><div class="fm">Member firm clients</div><p class="fp">A personalised newsletter delivered to the clients of each CPA firm, branded per firm.</p></div>
+    </div>
+  </div></div>
+</section>
+
+
+</main>
+</div>
+
+<script>
+  const items=document.querySelectorAll('.nav-item');
+  const panels=document.querySelectorAll('.panel');
+  function go(p){
+    panels.forEach(x=>x.classList.toggle('active',x.dataset.panel===p));
+    items.forEach(x=>x.classList.toggle('active',x.dataset.p===p));
+    window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('.sidebar').classList.remove('open');
+  }
+  items.forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>go(c.dataset.p)));
+</script>
+</body>
+</html>
